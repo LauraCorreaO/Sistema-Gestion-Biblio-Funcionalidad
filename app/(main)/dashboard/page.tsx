@@ -1,25 +1,51 @@
-import { ChartAreaInteractive } from '@/components/chart-area-interactive';
-import { DataTable } from '@/components/data-table';
-import { SectionCards } from '@/components/section-cards';
-import { SiteHeader } from '@/components/site-header';
+import Link from 'next/link';
+import { BookOpen, ClipboardList, Users } from 'lucide-react';
+import prisma from '@/lib/prisma';
+import { PageShell } from '@/components/page-shell';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { requireUser } from '@/lib/auth';
 
-import data from './data.json';
+export default async function DashboardPage() {
+  const user = await requireUser();
+  const [books, transactions, users] = await Promise.all([
+    prisma.book.count(),
+    prisma.transaction.count(),
+    user.role === 'ADMIN' ? prisma.user.count() : Promise.resolve(0),
+  ]);
 
-export default function Page() {
   return (
-    <div>
-      <SiteHeader />
-      <div className='flex flex-1 flex-col'>
-        <div className='@container/main flex flex-1 flex-col gap-2'>
-          <div className='flex flex-col gap-4 py-4 md:gap-6 md:py-6'>
-            <SectionCards />
-            <div className='px-4 lg:px-6'>
-              <ChartAreaInteractive />
-            </div>
-            <DataTable data={data} />
-          </div>
-        </div>
+    <PageShell title='Panel general' description='Resumen operativo de la biblioteca.'>
+      <div className='grid gap-4 md:grid-cols-3'>
+        <Link href='/books'>
+          <Card>
+            <CardHeader className='flex-row items-center justify-between'>
+              <CardTitle>Libros</CardTitle>
+              <BookOpen className='size-4 text-muted-foreground' />
+            </CardHeader>
+            <CardContent className='text-3xl font-semibold'>{books}</CardContent>
+          </Card>
+        </Link>
+        <Link href='/transactions'>
+          <Card>
+            <CardHeader className='flex-row items-center justify-between'>
+              <CardTitle>Transacciones</CardTitle>
+              <ClipboardList className='size-4 text-muted-foreground' />
+            </CardHeader>
+            <CardContent className='text-3xl font-semibold'>{transactions}</CardContent>
+          </Card>
+        </Link>
+        {user.role === 'ADMIN' ? (
+          <Link href='/users'>
+            <Card>
+              <CardHeader className='flex-row items-center justify-between'>
+                <CardTitle>Usuarios</CardTitle>
+                <Users className='size-4 text-muted-foreground' />
+              </CardHeader>
+              <CardContent className='text-3xl font-semibold'>{users}</CardContent>
+            </Card>
+          </Link>
+        ) : null}
       </div>
-    </div>
+    </PageShell>
   );
 }

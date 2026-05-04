@@ -3,7 +3,6 @@
 import * as React from 'react';
 
 import { NavDocuments } from '@/components/nav-documents';
-import { NavMain } from '@/components/nav-main';
 import { NavSecondary } from '@/components/nav-secondary';
 import { NavUser } from '@/components/nav-user';
 import Image from 'next/image';
@@ -18,144 +17,55 @@ import {
 } from '@/components/ui/sidebar';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
-  DashboardSquare01Icon,
   Menu01Icon,
   ChartHistogramIcon,
-  Folder01Icon,
   UserGroupIcon,
-  Camera01Icon,
-  File01Icon,
-  Settings05Icon,
-  HelpCircleIcon,
-  SearchIcon,
-  Database01Icon,
-  Analytics01Icon,
   CommandIcon,
+  BookOpen01Icon,
 } from '@hugeicons/core-free-icons';
+import type { SessionUser } from '@/lib/auth';
 
-const data = {
-  user: {
-    name: 'shadcn',
-    email: 'm@example.com',
-    avatar: '/avatars/shadcn.jpg',
-  },
-  navSecondary: [
+function getNavigation(user: SessionUser) {
+  return [
     {
-      title: 'Dashboard',
-      url: '/dashboard',
-      icon: <HugeiconsIcon icon={DashboardSquare01Icon} strokeWidth={2} />,
-    },
-    {
-      title: 'Pedidos',
-      url: '/orders',
+      title: 'Transacciones',
+      url: '/transactions',
       icon: <HugeiconsIcon icon={Menu01Icon} strokeWidth={2} />,
     },
     {
-      title: 'Productos',
-      url: '/products',
+      title: 'Maestros / Libros',
+      url: '/books',
       icon: <HugeiconsIcon icon={ChartHistogramIcon} strokeWidth={2} />,
     },
+    ...(user.role === 'ADMIN'
+      ? [
+          {
+            title: 'Usuarios',
+            url: '/users',
+            icon: <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />,
+          },
+        ]
+      : []),
+  ];
+}
+
+const documents = [
     {
-      title: 'Clientes',
-      url: '/customers',
-      icon: <HugeiconsIcon icon={Folder01Icon} strokeWidth={2} />,
-    },
-    {
-      title: 'Proveedores',
-      url: '/suppliers',
-      icon: <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />,
-    },
-    {
-      title: 'Users',
-      url: '/users',
+      name: 'Panel general',
+      url: '/dashboard',
       icon: <HugeiconsIcon icon={CommandIcon} strokeWidth={2} />,
     },
-  ],
-  navClouds: [
     {
-      title: 'Capture',
-      icon: <HugeiconsIcon icon={Camera01Icon} strokeWidth={2} />,
-      isActive: true,
-      url: '#',
-      items: [
-        {
-          title: 'Active Proposals',
-          url: '#',
-        },
-        {
-          title: 'Archived',
-          url: '#',
-        },
-      ],
+      name: 'Catalogo',
+      url: '/books',
+      icon: <HugeiconsIcon icon={BookOpen01Icon} strokeWidth={2} />,
     },
-    {
-      title: 'Proposal',
-      icon: <HugeiconsIcon icon={File01Icon} strokeWidth={2} />,
-      url: '#',
-      items: [
-        {
-          title: 'Active Proposals',
-          url: '#',
-        },
-        {
-          title: 'Archived',
-          url: '#',
-        },
-      ],
-    },
-    {
-      title: 'Prompts',
-      icon: <HugeiconsIcon icon={File01Icon} strokeWidth={2} />,
-      url: '#',
-      items: [
-        {
-          title: 'Active Proposals',
-          url: '#',
-        },
-        {
-          title: 'Archived',
-          url: '#',
-        },
-      ],
-    },
-  ],
-  navMain: [
-    {
-      title: 'Settings',
-      url: '#',
-      icon: <HugeiconsIcon icon={Settings05Icon} strokeWidth={2} />,
-    },
-    {
-      title: 'Get Help',
-      url: '#',
-      icon: <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={2} />,
-    },
-    {
-      title: 'Search',
-      url: '#',
-      icon: <HugeiconsIcon icon={SearchIcon} strokeWidth={2} />,
-    },
-  ],
-  documents: [
-    {
-      name: 'Data Library',
-      url: '#',
-      icon: <HugeiconsIcon icon={Database01Icon} strokeWidth={2} />,
-    },
-    {
-      name: 'Reports',
-      url: '#',
-      icon: <HugeiconsIcon icon={Analytics01Icon} strokeWidth={2} />,
-    },
-    {
-      name: 'Word Assistant',
-      url: '#',
-      icon: <HugeiconsIcon icon={File01Icon} strokeWidth={2} />,
-    },
-  ],
-};
+];
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  user,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & { user: SessionUser }) {
   return (
     <Sidebar collapsible='offcanvas' {...props}>
       <SidebarHeader>
@@ -163,17 +73,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild className='data-[slot=sidebar-menu-button]:p-1.5!'>
               <a href='#'>
-                <Image src='/LogoGreen.png' alt='Logo' width={72} height={72} className='' />
+                <Image src='/LogoGreen.png' alt='Biblioteca' width={56} height={56} className='' />
+                <span className='font-semibold'>Biblioteca</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavSecondary items={data.navSecondary} />
+        <NavSecondary items={getNavigation(user)} />
+        <NavDocuments items={documents} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser
+          user={{
+            name: user.name,
+            email: user.email,
+            avatar: user.image ?? '',
+            role: user.role,
+          }}
+        />
       </SidebarFooter>
     </Sidebar>
   );
